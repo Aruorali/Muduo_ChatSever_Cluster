@@ -116,7 +116,6 @@ bool Redis::subscribe(int channel)
 // 取消订阅channel
 bool Redis::unsubscribe(int channel)
 {
-    // 🔴 关键修复：删除了多余的分号！
     if(REDIS_ERR==redisAppendCommand(this->_subscribeCtx,"UNSUBSCRIBE %d",channel))
     {
         std::cerr<<"unsubscribe channel error"<<std::endl;

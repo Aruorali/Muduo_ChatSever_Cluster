@@ -30,6 +30,23 @@ ChatService::ChatService()
     initRedisHandler();
 }
 
+//获取消息对应的处理器
+handler ChatService::getHandler(int msgid)
+{
+    auto it = _handlerMap.find(msgid);
+    if(it == _handlerMap.end())
+    {
+        return [=](const TcpConnectionPtr &conn, json &js, Timestamp time)
+        {
+            LOG_ERROR<<"msgid:"<<msgid<<" can not find handler!";
+        };
+    }
+    else
+    {
+        return it->second;
+    }
+}
+
 // 初始化Redis连接和消息处理器
 // 在构造函数中调用，建立与Redis的连接并注册消息接收回调
 void ChatService::initRedisHandler()
@@ -55,22 +72,6 @@ void ChatService::initRedisHandler()
     LOG_INFO << "Redis message handler registered successfully";
 }
 
-//获取消息对应的处理器
-handler ChatService::getHandler(int msgid)
-{
-    auto it = _handlerMap.find(msgid);
-    if(it == _handlerMap.end())
-    {
-        return [=](const TcpConnectionPtr &conn, json &js, Timestamp time)
-        {
-            LOG_ERROR<<"msgid:"<<msgid<<" can not find handler!";
-        };
-    }
-    else
-    {
-        return it->second;
-    }
-}
 
 //处理登录业务
 void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)
